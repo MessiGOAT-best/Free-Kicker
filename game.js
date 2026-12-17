@@ -99,6 +99,15 @@ function setBall({ x, y }, size, fire = false, angle = 0) {
   Object.assign(img.style, { width: `${size * width}px`, left: `${-size * left}px`, top: `${-size * top}px` });
 }
 
+// Each group of fans is 'happy' (shouting) or 'sad'. They jump only after a kick.
+function setFans(moods, jump = false) {
+  moods.forEach((mood, player) => {
+    const fans = $(`#fans${player}`);
+    fans.src = `assets/fans_${PLAYERS[player].id}_${mood}.png`;
+    fans.classList.toggle('jump', jump && mood === 'happy');
+  });
+}
+
 function startAim() {
   game.shot = { start: 1, direction: null, height: null, zone: null, target: null, fire: false };
   setTurnColors();
@@ -107,6 +116,7 @@ function startAim() {
   $('#kicker').classList.remove('party');
   setBall(BALL_START, 48);
   resetKeeper();
+  setFans(['happy', 'happy']);
   updateAim();
   show('aim', `${PLAYERS[game.kicker].label}, take aim (drag the arrow!)`);
   updateScoreboard(); // after show(): the round number depends on the screen
@@ -249,6 +259,8 @@ function celebrate(goal) {
 
   // The kicker and the keeper are different players, each with a happy and a sad picture
   setKicker(goal ? 'win' : 'lose', 300);
+  // Fans are happy when their player scores or the other player misses
+  setFans([0, 1].map((player) => ((player === game.kicker) === goal ? 'happy' : 'sad')), true);
   if (!goal) placeKeeper('assets/gk_win.png', 'stand party', 640, 165);
   else if (fire) placeKeeper('assets/gk_burnt.png', 'stand', 640, 165);
   if (goal) {
@@ -400,7 +412,8 @@ window.addEventListener('resize', fitStage);
 
 // Load every picture now so poses change without a blink
 for (const name of ['p1_ready', 'p1_kick', 'p2_ready', 'p2_kick', 'gk_center', 'gk_left', 'gk_right',
-  'p1_win', 'p1_lose', 'p2_win', 'p2_lose', 'gk_win', 'gk_burnt', 'ball', 'ball_fire']) {
+  'p1_win', 'p1_lose', 'p2_win', 'p2_lose', 'gk_win', 'gk_burnt', 'ball', 'ball_fire',
+  'fans_p1_happy', 'fans_p1_sad', 'fans_p2_happy', 'fans_p2_sad']) {
   new Image().src = `assets/${name}.png`;
 }
 

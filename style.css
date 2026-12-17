@@ -21,20 +21,16 @@ body { background: var(--navy); font-family: system-ui, sans-serif; min-height: 
 /* Daytime stadium */
 #world > div, #world > img, #world > svg { position: absolute; }
 #world { transform-origin: 640px 360px; }
-#sky { left: -640px; top: -360px; width: 2560px; height: 540px; background: linear-gradient(#7DD3FC 360px, #E0F2FE); }
-#stands {
-  left: -640px; top: 180px; width: 2560px; height: 160px;
-  background: radial-gradient(circle, #CBD5E1 3px, transparent 4px) 0 0 / 18px 20px, #64748B;
-}
+#sky { left: -640px; top: -360px; width: 2560px; height: 700px; background: linear-gradient(#7DD3FC 360px, #E0F2FE); }
 #grass { left: -640px; top: 340px; width: 2560px; height: 760px; background: repeating-linear-gradient(#4ADE80 0 38px, #22C55E 38px 76px); }
-#goal {
-  left: 280px; top: 150px; width: 720px; height: 240px;
-  border: 10px solid var(--white); border-bottom: 0;
-  background:
-    repeating-linear-gradient(90deg, rgba(255,255,255,.35) 0 2px, transparent 2px 30px),
-    repeating-linear-gradient(rgba(255,255,255,.35) 0 2px, transparent 2px 30px);
-}
+#world > #goal { left: 242px; top: 126px; width: 796px; }
 #goal-line { left: -640px; top: 388px; width: 2560px; height: 4px; background: var(--white); }
+
+/* Fans stand on the goal line, one group on each side of the goal */
+#world > .fans { bottom: 330px; width: 240px; }
+#fans0 { left: 1px; }
+#fans1 { left: 1039px; }
+.fans.jump { animation: hop .6s ease-in-out 4; }
 
 #keeper, #kicker { transform: translateX(-50%); }
 #keeper.center { height: 200px; }
@@ -79,7 +75,7 @@ body { background: var(--navy); font-family: system-ui, sans-serif; min-height: 
 
 /* Scoreboard */
 #scoreboard {
-  position: absolute; left: 240px; top: 16px; width: 800px; height: 96px;
+  position: absolute; left: 240px; top: 6px; width: 800px; height: 96px;
   display: grid; grid-template-columns: 210px 90px 1fr 90px 210px; align-items: center;
   background: var(--navy); border: 4px solid var(--gold); border-radius: 16px; color: var(--white); overflow: hidden;
 }
@@ -95,7 +91,7 @@ body { background: var(--navy); font-family: system-ui, sans-serif; min-height: 
 .dots i.miss { background: #475569; }
 
 #guide {
-  position: absolute; left: 50%; top: 118px; transform: translateX(-50%); white-space: nowrap;
+  position: absolute; left: 50%; top: 100px; transform: translateX(-50%); white-space: nowrap;
   font-size: 24px; font-weight: 700; color: var(--white); background: var(--navy); border-radius: 14px; padding: 0 16px;
 }
 #guide:empty { display: none; }

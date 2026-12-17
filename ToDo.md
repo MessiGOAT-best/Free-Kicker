@@ -24,7 +24,7 @@ Build **one at a time**. When it passes its check, tick it and move on.
   - Check: two people can play a whole match. The goalkeeper screen shows no aim line or Fire Shot sign.
 
 - [ ] **3) v2 graphics**
-  - Build: daytime sky, stands, striped grass, goal, kicker and goalkeeper pictures, gold scoreboard
+  - Build: daytime sky, striped grass, goal, kicker and goalkeeper pictures, gold scoreboard
   - Check: colors and positions match `Design.md`, and no picture is stretched or flipped.
 
 - [ ] **4) Camera effects**

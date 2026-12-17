@@ -21,7 +21,6 @@ This puts the rules in `Concept.md` on screen. All numbers are for a **1280 x 72
 | Scoreboard and panel background (navy) | `#0F172A` |
 | White text, goal, pitch lines | `#FFFFFF` |
 | Sky top / bottom | `#7DD3FC` / `#E0F2FE` |
-| Stands | `#64748B` |
 | Grass light / dark stripe | `#4ADE80` / `#22C55E` |
 | GOAL / SAVE text | `#FBBF24` / `#FFFFFF` |
 
@@ -33,10 +32,9 @@ Text color: `#0F172A` on sky blue and gold buttons, `#FFFFFF` on red and navy.
 
 | Part | Position and size |
 |---|---|
-| Sky | y 0-180 |
-| Stands | y 180-340 |
+| Sky | y 0-340 |
 | Grass | y 340-720, 38px horizontal stripes in two colors |
-| Goal | x 280-1000, y 150-390 (720 x 240), white posts 10px thick |
+| Goal | `goal.png` at x 242, y 126, 796px wide. The 6 zones (x 280-1000, y 150-390) sit inside the posts. |
 | Goal line | y 390, 4px thick |
 | Ball | center 640, 600 / 48px across |
 
@@ -51,7 +49,7 @@ Each zone is **240 x 120px**.
 
 ## 5. Scoreboard
 
-- Position: x 240, y 16 / size 800 x 96
+- Position: x 240, y 6 / size 800 x 96
 - Background `#0F172A`, 4px `#FBBF24` border, 16px corners
 - Left: `P1 MESSI` (`#38BDF8` band) and score
 - Center: `Round 1/5` (`Extra 1` in extra rounds)
@@ -67,7 +65,7 @@ Each zone is **240 x 120px**.
 
 | Item | x, y | Size |
 |---|---|---|
-| Guide text "P1, take aim" | centered, 124 | 24px text |
+| Guide text "P1, take aim" | centered, 114 | 24px text |
 | Left panel | 24, 432 | 320 x 272 |
 | 3 start position buttons (Left/Center/Right) | 36, 444 | 92 x 72 each, 10 gap |
 | 3 direction buttons | 36, 532 | 92 x 72 each, 10 gap |
@@ -94,7 +92,7 @@ Each zone is **240 x 120px**.
 
 - **Hide everything** about the aim: aim line, aim buttons and whether Fire Shot is used.
 - The kicker picture is always in the center (x 540), whatever the start position was.
-- Guide text "P2, pick where to save" / centered, y 124 / 24px
+- Guide text "P2, pick where to save" / centered, y 114 / 24px
 - Split the goal into 6 zones with white dashed lines. Each whole zone (240 x 120) is a button.
 - The zone under the mouse is tinted with the goalkeeper's color at 35% opacity.
 - One click decides.
@@ -113,6 +111,7 @@ Each zone is **240 x 120px**.
 - The ball uses `ball.png`, or `ball_fire.png` when Fire Shot is on. The goalkeeper screen always shows the normal ball.
 - If the zone was right but a Fire Shot still goes in, show "Fire Shot broke through!"
 - "Next" button: x 490, y 620 / 300 x 80
+- Fans: 240px wide, standing on the goal line. Argentina (P1) at x 1, Arsenal (P2) at x 1039. They shout before a kick. After it, a group shouts and jumps if its player scored or the other player missed, and is sad otherwise.
 
 ## 8. End of match
 
@@ -131,6 +130,8 @@ Each zone is **240 x 120px**.
 | `assets/gk_center.png`, `assets/gk_left.png`, `assets/gk_right.png` | Goalkeeper (both players) |
 | `assets/p1_win.png`, `p1_lose.png`, `p2_win.png`, `p2_lose.png`, `gk_win.png`, `gk_burnt.png` | Celebration |
 | `assets/ball.png`, `assets/ball_fire.png` | Ball and Fire Shot |
+| `assets/fans_p1_happy.png`, `fans_p1_sad.png`, `fans_p2_happy.png`, `fans_p2_sad.png` | Fans beside the goal |
+| `assets/goal.png` | Goal and net |
 | `ref_ui.jpg` | Only a reference for scoreboard and button shapes |
 
 `wall_stand.png`, `wall_jump.png` and `stadium_bg.jpg` are not used. Keep each picture's proportions and do not flip it (the shirt number would be backwards).
