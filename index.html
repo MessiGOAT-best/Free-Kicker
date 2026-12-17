@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Penalty Shooter</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="frame">
+    <div id="stage" data-screen="aim">
+
+      <!-- The stadium: this part zooms and shakes -->
+      <div id="shake">
+        <div id="world">
+          <div id="sky"></div>
+          <div id="stands"></div>
+          <div id="grass"></div>
+          <div id="goal"></div>
+          <div id="goal-line"></div>
+          <img id="keeper" alt="Goalkeeper" src="assets/gk_center.png">
+          <img id="kicker" alt="Kicker" src="assets/p1_ready.png">
+          <svg id="aim-line" viewBox="0 0 1280 720"><line x1="640" y1="600" x2="640" y2="600"/></svg>
+          <div id="ball"><div id="tail"></div></div>
+        </div>
+      </div>
+
+      <header id="scoreboard">
+        <div class="side p1">
+          <div class="name">P1 MESSI</div>
+          <div class="dots" id="dots0"></div>
+        </div>
+        <div class="score" id="score0">0</div>
+        <div id="round">Round 1/5</div>
+        <div class="score" id="score1">0</div>
+        <div class="side p2">
+          <div class="name">P2 ARSENAL</div>
+          <div class="dots" id="dots1"></div>
+        </div>
+      </header>
+
+      <div id="guide"></div>
+
+      <!-- (1) Kicker aims -->
+      <section id="aim-controls">
+        <div class="panel left">
+          <div class="row" data-group="start">
+            <button data-value="0">Left</button>
+            <button data-value="1">Center</button>
+            <button data-value="2">Right</button>
+          </div>
+          <div class="row" data-group="direction">
+            <button data-value="0" aria-label="Aim left">&#8592;</button>
+            <button data-value="1" aria-label="Aim center">&#8593;</button>
+            <button data-value="2" aria-label="Aim right">&#8594;</button>
+          </div>
+          <div class="row" data-group="height">
+            <button data-value="0">High</button>
+            <button data-value="1">Low</button>
+          </div>
+        </div>
+        <div class="panel right">
+          <button id="fire"></button>
+          <button id="confirm" class="gold">Confirm</button>
+        </div>
+      </section>
+
+      <!-- (3) Goalkeeper picks -->
+      <section id="zones"></section>
+
+      <!-- Shot result -->
+      <section id="result">
+        <div id="result-text"></div>
+        <div id="result-note"></div>
+        <button id="next" class="gold">Next</button>
+      </section>
+
+      <!-- (2) Hand over: covers everything -->
+      <section id="handover">
+        <h1 id="handover-title"></h1>
+        <p>Kicker, look away for a moment</p>
+        <button id="ready">Goalkeeper ready</button>
+      </section>
+
+      <section id="end">
+        <div class="card">
+          <h1 id="winner"></h1>
+          <div id="final-score"></div>
+          <div class="final-dots"><span>P1</span><div class="dots" id="end-dots0"></div></div>
+          <div class="final-dots"><span>P2</span><div class="dots" id="end-dots1"></div></div>
+          <p>Beat my record!</p>
+        </div>
+        <button id="save" class="gold">Save picture</button>
+        <button id="again" class="gold">Play again</button>
+      </section>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
