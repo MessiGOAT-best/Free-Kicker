@@ -1,0 +1,133 @@
+# Penalty Shooter Design
+
+This puts the rules in `Concept.md` on screen. All numbers are for a **1280 x 720 screen**, and positions are `x, y` in px from the top left.
+
+## 1. Screen size
+
+- Base screen: 1280 x 720 (16:9)
+- The whole screen scales evenly to fit the window.
+- It shrinks to 0.75x (960 x 540) at most. Smaller windows scroll.
+- Buttons are at least **72px high** on the base screen. At 0.75x that is 54px, so they are always at least 52px.
+
+## 2. Colors (HEX)
+
+| Used for | Color |
+|---|---|
+| P1 Messi (sky blue) | `#38BDF8` |
+| P2 Arsenal (red) | `#EF0107` |
+| Gold (scoreboard border, Confirm button) | `#FBBF24` |
+| Light gold (score numbers) | `#FDE68A` |
+| Dark gold (button shadow) | `#B45309` |
+| Scoreboard and panel background (navy) | `#0F172A` |
+| White text, goal, pitch lines | `#FFFFFF` |
+| Sky top / bottom | `#7DD3FC` / `#E0F2FE` |
+| Stands | `#64748B` |
+| Grass light / dark stripe | `#4ADE80` / `#22C55E` |
+| GOAL / SAVE text | `#FBBF24` / `#FFFFFF` |
+
+Text color: `#0F172A` on sky blue and gold buttons, `#FFFFFF` on red and navy.
+
+## 3. Daytime stadium (drawn with code)
+
+`stadium_bg.jpg` is a night picture, so it is not used.
+
+| Part | Position and size |
+|---|---|
+| Sky | y 0-180 |
+| Stands | y 180-340 |
+| Grass | y 340-720, 38px horizontal stripes in two colors |
+| Goal | x 280-1000, y 150-390 (720 x 240), white posts 10px thick |
+| Goal line | y 390, 4px thick |
+| Ball | center 640, 600 / 48px across |
+
+## 4. The 6 goal zones
+
+Each zone is **240 x 120px**.
+
+| | Left (x 280-520) | Center (x 520-760) | Right (x 760-1000) |
+|---|---|---|---|
+| Top (y 150-270) | 1 | 2 | 3 |
+| Bottom (y 270-390) | 4 | 5 | 6 |
+
+## 5. Scoreboard
+
+- Position: x 240, y 16 / size 800 x 96
+- Background `#0F172A`, 4px `#FBBF24` border, 16px corners
+- Left: `P1 MESSI` (`#38BDF8` band) and score
+- Center: `Round 1/5` (`Extra 1` in extra rounds)
+- Right: score and `P2 ARSENAL` (`#EF0107` band)
+- Score numbers 48px, names 24px
+- 5 kick dots under each name (14px across, gold for a goal, gray `#475569` for a miss)
+
+## 6. The 3 screen steps for 2 players
+
+`(1) Kicker aims -> (2) Hand over -> (3) Goalkeeper picks` -> shot result -> swap roles and go to (1)
+
+### (1) Kicker aims
+
+| Item | x, y | Size |
+|---|---|---|
+| Guide text "P1, take aim" | centered, 124 | 24px text |
+| Left panel | 24, 432 | 320 x 272 |
+| 3 start position buttons (Left/Center/Right) | 36, 444 | 92 x 72 each, 10 gap |
+| 3 direction buttons | 36, 532 | 92 x 72 each, 10 gap |
+| 2 height buttons (High/Low) | 36, 620 | 143 x 72 each, 10 gap |
+| Right panel | 936, 512 | 320 x 192 |
+| Fire Shot button (on/off) | 948, 524 | 296 x 72 |
+| Confirm button | 948, 608 | 296 x 84 |
+
+- Show an aim line (dashed `#FBBF24`, 5px) to the zone for the chosen direction and height.
+- Confirm turns on only after both direction and height are chosen.
+- Once Fire Shot is used, its button is gray and cannot be pressed.
+- Kicker picture: 300px high, feet at y 700, center x: left 480 / center 540 / right 780
+- Start position only changes how it looks. Direction and height decide the zone.
+
+### (2) Hand over (cover screen)
+
+- Cover the whole screen with **100% solid** `#0F172A` (nothing shows through).
+- Big text: "Pass to P2" / centered, y 260 / 56px
+- Small text: "Kicker, look away for a moment" / y 340 / 24px
+- "Goalkeeper ready" button: x 440, y 440 / 400 x 96 / goalkeeper's color
+- It never moves on by itself. The button must be pressed.
+
+### (3) Goalkeeper picks
+
+- **Hide everything** about the aim: aim line, aim buttons and whether Fire Shot is used.
+- The kicker picture is always in the center (x 540), whatever the start position was.
+- Guide text "P2, pick where to save" / centered, y 124 / 24px
+- Split the goal into 6 zones with white dashed lines. Each whole zone (240 x 120) is a button.
+- The zone under the mouse is tinted with the goalkeeper's color at 35% opacity.
+- One click decides.
+- Goalkeeper: `gk_center.png`, 200px high, center x 640, feet at y 390
+
+## 7. Shot result
+
+| Step | Time | What happens |
+|---|---|---|
+| Kick | 0.3s | Swap the `ready` picture for the `kick` picture |
+| Flight | 0.6s (Fire Shot 0.3s) | The ball goes to the center of the kicked zone, shrinking from 48 to 32px |
+| Result | until the button is pressed | "GOAL!" or "SAVE!" 96px, y 440 |
+
+- If the goalkeeper picks a left zone (1, 4), put `gk_left.png` at the center of that zone. For a right zone (3, 6), use `gk_right.png` (300px wide).
+- For a center zone (2, 5), put `gk_center.png` at the center of that zone.
+- Fire Shot draws an orange `#F97316` tail behind the ball. If the zone was right but it still goes in, show "Fire Shot broke through!"
+- "Next" button: x 490, y 620 / 300 x 80
+
+## 8. End of match
+
+- Result card in the middle: x 320, y 140 / 640 x 420 / navy background, gold border
+- Shows: winner, final score, both players' kick dots, "Beat my record!"
+- "Save picture" button: x 340, y 600 / 290 x 80
+- "Play again" button: x 650, y 600 / 290 x 80
+- The saved picture has the score and result card, and no real names.
+
+## 9. Pictures used
+
+| File | Used for |
+|---|---|
+| `assets/p1_ready.png`, `assets/p1_kick.png` | P1 kicker |
+| `assets/p2_ready.png`, `assets/p2_kick.png` | P2 kicker |
+| `assets/gk_center.png`, `assets/gk_left.png`, `assets/gk_right.png` | Goalkeeper (both players) |
+| `ref_ui.jpg` | Only a reference for scoreboard and button shapes |
+
+`wall_stand.png`, `wall_jump.png` and `stadium_bg.jpg` are not used. Keep each picture's proportions and do not flip it (the shirt number would be backwards).

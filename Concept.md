@@ -1,42 +1,42 @@
-# 2인용 메시 x 아스널 페널티 슈터
+# 2-Player Messi x Arsenal Penalty Shooter
 
-컴퓨터 1대로 친구와 둘이 대결하는 페널티킥 게임이에요. 한 명은 키커, 한 명은 골키퍼가 돼요.
+A penalty kick game for two friends on one computer. One is the kicker and the other is the goalkeeper.
 
-## 한 번 차는 순서
+## How one kick works
 
-1. 키커가 공 뒤에서 **출발 위치, 방향, 높이**를 정해요.
-2. **확정** 버튼을 눌러요.
-3. 화면이 바뀌고 조준선이 숨겨져요.
-4. 골키퍼가 골대 **6칸**(위/아래 × 왼쪽/가운데/오른쪽) 중 한 칸을 클릭해요.
-5. 공이 날아가고 결과(골 또는 선방)가 나와요.
+1. Standing behind the ball, the kicker picks the **start position, direction and height**.
+2. The kicker presses **Confirm**.
+3. The screen changes and the aim line is hidden.
+4. The goalkeeper clicks one of **6 zones** in the goal (top/bottom x left/center/right).
+5. The ball flies and the result (goal or save) appears.
 
-일반 킥은 골키퍼가 공이 가는 칸을 맞히면 막고, 틀리면 골이에요.
+With a normal kick, the goalkeeper saves it by picking the zone the ball goes to. Otherwise it is a goal.
 
-## 승부 규칙
+## Match rules
 
-- 한 라운드에 두 사람이 한 번씩 차요. 키커와 골키퍼 역할은 번갈아 해요.
-- 모두 5라운드예요.
-- **빨리 끝내기:** 남은 킥으로 뒤집을 수 없으면 바로 끝나요.
-- 5라운드 후 비기면, 한 라운드씩 더 해서 앞서는 사람이 이겨요.
+- In one round, each player kicks once. The players take turns as kicker and goalkeeper.
+- There are 5 rounds.
+- **Early finish:** the match ends as soon as one player can no longer catch up.
+- If it is tied after 5 rounds, play one more round at a time until someone is ahead.
 
-## 특수 킥: 불꽃슛
+## Special kick: Fire Shot
 
-- 한 사람이 한 경기에 **한 번** 쓸 수 있어요.
-- 아주 빠르게 날아가요.
-- 골키퍼가 칸을 맞혀도 **70% 확률로 골**이에요. (30%는 선방)
-- 골키퍼가 칸을 틀리면 골이에요.
+- Each player can use it **once** per match.
+- The ball flies very fast.
+- Even if the goalkeeper picks the right zone, there is a **70% chance of a goal** (30% save).
+- If the goalkeeper picks the wrong zone, it is a goal.
 
-## 경기장
+## Stadium
 
-- 밝은 **낮 경기장**이에요.
-- 간단하고 깔끔하게 만들어요.
+- A bright **daytime stadium**.
+- Simple and clean.
 
-## 챌린지 공유
+## Sharing a challenge
 
-- 경기가 끝나면 **결과 화면을 그림으로 저장**할 수 있어요.
-- 친구에게 그림을 보내며 "내 기록 깨 봐!" 하고 도전해요.
-- 그림에는 진짜 이름, 학교, 사진을 넣지 않아요.
+- After the match, you can **save the result screen as a picture**.
+- Send the picture to a friend and challenge them: "Beat my record!"
+- The picture has no real names, school or photos.
 
-## 그림
+## Art
 
-- 진짜 사진이나 구단 로고는 쓰지 않고, 직접 그린 캐릭터와 색을 써요.
+- No real photos or club logos. Use drawn characters and colors.
