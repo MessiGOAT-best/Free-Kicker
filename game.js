@@ -8,6 +8,8 @@ const PLAYERS = [
 ];
 const KICKER_X = [480, 540, 780]; // left, center, right start
 const BALL_START = { x: 640, y: 600 };
+const ARROW_REST = { x: 640, y: 480 }; // arrow tip before the kicker aims
+const AIM_AREA = { left: 300, right: 980, top: 170, bottom: 370 }; // where the arrow tip can go
 
 const $ = (selector) => document.querySelector(selector);
 const stage = $('#stage');
@@ -43,6 +45,7 @@ function isGoal(shot, keeperZone) {
 }
 
 const zoneCenter = (zone) => ({ x: 400 + (zone % 3) * 240, y: 210 + Math.floor(zone / 3) * 120 });
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 // ---------- Screens ----------
 
@@ -60,43 +63,63 @@ function setTurnColors() {
   stage.style.setProperty('--keeper-text', keeper.text);
 }
 
-function setKicker(pose, start) {
+function setKicker(pose, x) {
   const kicker = $('#kicker');
   kicker.src = `assets/${PLAYERS[game.kicker].id}_${pose}.png`;
-  kicker.style.left = `${KICKER_X[start]}px`;
+  kicker.style.left = `${x}px`;
 }
 
-function setKeeper(zone) {
+function placeKeeper(src, className, x, y) {
   const keeper = $('#keeper');
-  if (zone === null) {
-    keeper.src = 'assets/gk_center.png';
-    keeper.className = 'center';
-    keeper.style.left = '640px';
-    keeper.style.top = '190px';
-    return;
-  }
-  const column = zone % 3;
-  const { x, y } = zoneCenter(zone);
-  keeper.src = `assets/gk_${['left', 'center', 'right'][column]}.png`;
-  keeper.className = column === 1 ? 'middle' : 'dive';
+  if (keeper.getAttribute('src') !== src) keeper.src = src;
+  keeper.className = className;
   keeper.style.left = `${x}px`;
   keeper.style.top = `${y}px`;
 }
 
-function setBall({ x, y }, size) {
-  Object.assign($('#ball').style, { left: `${x}px`, top: `${y}px`, width: `${size}px`, height: `${size}px` });
+const resetKeeper = () => placeKeeper('assets/gk_center.png', 'center', 640, 190);
+
+// Where the keeper is at part t (0 to 1) of the dive to a zone
+function diveKeeper(zone, t) {
+  const column = zone % 3;
+  const end = zoneCenter(zone);
+  const from = { x: 640, y: 290 };
+  placeKeeper(`assets/gk_${['left', 'center', 'right'][column]}.png`, column === 1 ? 'middle' : 'dive',
+    from.x + (end.x - from.x) * t, from.y + (end.y - from.y) * t);
+}
+
+// Draws the ball with its real size in the middle of (x, y)
+function setBall({ x, y }, size, fire = false, angle = 0) {
+  Object.assign($('#ball').style, { left: `${x}px`, top: `${y}px`, transform: `rotate(${angle}deg)` });
+  const img = $('#ball img');
+  const src = fire ? 'assets/ball_fire.png' : 'assets/ball.png';
+  if (img.getAttribute('src') !== src) img.src = src;
+  // the fire picture has flames around the ball, so its ball is off center
+  const [width, left, top] = fire ? [362 / 286, 196 / 286, 328 / 286] : [282 / 276, 141 / 276, 145 / 276];
+  Object.assign(img.style, { width: `${size * width}px`, left: `${-size * left}px`, top: `${-size * top}px` });
 }
 
 function startAim() {
-  game.shot = { start: 1, direction: null, height: null, zone: null, fire: false };
+  game.shot = { start: 1, direction: null, height: null, zone: null, target: null, fire: false };
   setTurnColors();
-  $('#ball').style.transition = 'none';
-  $('#ball').classList.remove('fire');
+  resetCamera();
+  $('#confetti').innerHTML = '';
+  $('#kicker').classList.remove('party');
   setBall(BALL_START, 48);
-  setKeeper(null);
+  resetKeeper();
   updateAim();
-  show('aim', `${PLAYERS[game.kicker].label}, take aim`);
+  show('aim', `${PLAYERS[game.kicker].label}, take aim (drag the arrow!)`);
   updateScoreboard(); // after show(): the round number depends on the screen
+}
+
+function updateArrow(tip) {
+  const angle = Math.atan2(tip.y - BALL_START.y, tip.x - BALL_START.x) * 180 / Math.PI + 90;
+  const line = $('#aim-line line');
+  line.setAttribute('x2', tip.x);
+  line.setAttribute('y2', tip.y);
+  $('#arrow-head').setAttribute('transform', `translate(${tip.x} ${tip.y}) rotate(${angle})`);
+  $('#handle').setAttribute('cx', tip.x);
+  $('#handle').setAttribute('cy', tip.y);
 }
 
 function updateAim() {
@@ -110,17 +133,26 @@ function updateAim() {
   const fire = $('#fire');
   fire.disabled = used;
   fire.classList.toggle('selected', shot.fire);
-  fire.textContent = used ? 'Fire Shot used' : `Fire Shot: ${shot.fire ? 'ON' : 'OFF'}`;
+  $('#fire span').textContent = used ? 'Fire Shot used' : `Fire Shot: ${shot.fire ? 'ON' : 'OFF'}`;
 
   const ready = shot.direction !== null && shot.height !== null;
   shot.zone = ready ? shot.height * 3 + shot.direction : null;
   $('#confirm').disabled = !ready;
-  const target = ready ? zoneCenter(shot.zone) : BALL_START;
-  const line = $('#aim-line line');
-  line.setAttribute('x2', target.x);
-  line.setAttribute('y2', target.y);
-  line.style.display = ready ? '' : 'none';
-  setKicker('ready', shot.start);
+  updateArrow(ready ? shot.target || zoneCenter(shot.zone) : ARROW_REST);
+  setBall(BALL_START, shot.fire ? 60 : 48, shot.fire);
+  setKicker('ready', KICKER_X[shot.start]);
+}
+
+// Manual aim: the kicker drags the arrow tip into the goal
+function dragArrow(event) {
+  const box = stage.getBoundingClientRect();
+  const scale = box.width / 1280;
+  const x = clamp((event.clientX - box.left) / scale, AIM_AREA.left, AIM_AREA.right);
+  const y = clamp((event.clientY - box.top) / scale, AIM_AREA.top, AIM_AREA.bottom);
+  game.shot.target = { x, y };
+  game.shot.direction = clamp(Math.floor((x - 280) / 240), 0, 2);
+  game.shot.height = y < 270 ? 0 : 1;
+  updateAim();
 }
 
 function confirmAim() {
@@ -128,8 +160,9 @@ function confirmAim() {
   if (game.shot.fire) game.fireUsed[game.kicker] = true;
   // Wipe every trace of the aim before the goalkeeper looks
   for (const button of document.querySelectorAll('.row button, #fire')) button.classList.remove('selected');
-  $('#aim-line line').style.display = 'none';
-  setKicker('ready', 1);
+  updateArrow(ARROW_REST);
+  setBall(BALL_START, 48); // a normal ball, so the keeper cannot tell
+  setKicker('ready', KICKER_X[1]);
   $('#handover-title').textContent = `Pass to ${PLAYERS[1 - game.kicker].label}`;
   show('handover');
 }
@@ -138,50 +171,102 @@ function showKeeperScreen() {
   show('keeper', `${PLAYERS[1 - game.kicker].label}, pick where to save`);
 }
 
+// ---------- Slow-motion ball camera ----------
+
+function resetCamera() {
+  cancelAnimationFrame(game.frame);
+  stage.classList.remove('cinema');
+  $('#world').style.transform = '';
+}
+
+// Draws one moment of the flight, p goes from 0 (kick) to 1 (goal line)
+function renderFlight(p, keeperZone) {
+  const shot = game.shot;
+  const target = shot.target || zoneCenter(shot.zone);
+  const bend = { x: (BALL_START.x + target.x) / 2, y: Math.min(BALL_START.y, target.y) - 120 };
+  const along = (a, b, c) => (1 - p) ** 2 * a + 2 * (1 - p) * p * b + p ** 2 * c;
+  const ball = { x: along(BALL_START.x, bend.x, target.x), y: along(BALL_START.y, bend.y, target.y) };
+  // flames point back along the path; a normal ball just spins
+  const heading = Math.atan2((1 - p) * (bend.y - BALL_START.y) + p * (target.y - bend.y),
+    (1 - p) * (bend.x - BALL_START.x) + p * (target.x - bend.x)) * 180 / Math.PI;
+  const size = (shot.fire ? 60 : 48) - (shot.fire ? 20 : 16) * p;
+  setBall(ball, size, shot.fire, shot.fire ? heading + 90 - 180 : p * 540);
+  if (p > 0.35) diveKeeper(keeperZone, Math.min(1, (p - 0.35) / 0.55));
+
+  // Camera: zoom in, follow the ball and look from the side
+  const zoom = 1 + 0.8 * Math.min(1, p * 3);
+  const side = [16, 10, -16][shot.direction] * Math.min(1, p * 2);
+  $('#world').style.transform =
+    `perspective(1600px) rotateY(${side}deg) scale(${zoom}) translate(${(640 - ball.x) * Math.min(1, p * 4)}px, ${(360 - ball.y) * Math.min(1, p * 4)}px)`;
+}
+
 function shoot(keeperZone) {
   if (stage.dataset.screen !== 'keeper') return;
   const shot = game.shot;
   const goal = isGoal(shot, keeperZone);
-  const flight = shot.fire ? 300 : 600;
+  const duration = shot.fire ? 2000 : 2600;
   $('#result-text').textContent = '';
   $('#result-note').textContent = '';
   $('#next').style.visibility = 'hidden';
   show('shot');
-  setKicker('kick', shot.start);
-  $('#world').classList.add('zoom');
+  setKicker('kick', KICKER_X[shot.start]);
 
   setTimeout(() => {
-    const target = zoneCenter(shot.zone);
-    const ball = $('#ball');
-    if (shot.fire) {
-      const angle = Math.atan2(BALL_START.y - target.y, BALL_START.x - target.x);
-      $('#tail').style.transform = `rotate(${angle}rad)`;
-      ball.classList.add('fire');
-    }
-    ball.style.transition = `all ${flight}ms ease-out`;
-    setBall(target, 32);
-    setKeeper(keeperZone);
+    stage.classList.add('cinema');
+    const begin = performance.now();
+    const step = (now) => {
+      const t = clamp((now - begin) / duration, 0, 1);
+      renderFlight(t * t * (3 - 2 * t) * 0.6 + t * 0.4, keeperZone); // slowest near both ends
+      if (t < 1) game.frame = requestAnimationFrame(step);
+    };
+    game.frame = requestAnimationFrame(step);
   }, 300);
 
+  // Timers, not animation frames, decide the result
   setTimeout(() => {
-    game.kicks[game.kicker].push(goal);
-    game.winner = findWinner();
-    updateScoreboard();
-    $('#world').classList.remove('zoom');
-    if (goal) {
-      const shake = $('#shake');
-      shake.classList.remove('shaking');
-      void shake.offsetWidth; // restart the animation
-      shake.classList.add('shaking');
-    }
-    const text = $('#result-text');
-    text.textContent = goal ? 'GOAL!' : 'SAVE!';
-    text.classList.toggle('goal', goal);
-    if (goal && shot.fire && keeperZone === shot.zone) {
-      $('#result-note').textContent = 'Fire Shot broke through!';
-    }
-    $('#next').style.visibility = 'visible';
-  }, 300 + flight);
+    cancelAnimationFrame(game.frame);
+    renderFlight(1, keeperZone);
+    showResult(goal, shot.fire && keeperZone === shot.zone);
+  }, 300 + duration);
+  setTimeout(() => celebrate(goal), 300 + duration + 700);
+}
+
+function showResult(goal, brokeThrough) {
+  game.kicks[game.kicker].push(goal);
+  game.winner = findWinner();
+  updateScoreboard();
+  const text = $('#result-text');
+  text.textContent = goal ? 'GOAL!' : 'SAVE!';
+  text.classList.toggle('goal', goal);
+  if (goal && brokeThrough) $('#result-note').textContent = 'Fire Shot broke through!';
+}
+
+function celebrate(goal) {
+  const { x, y } = { x: parseFloat($('#ball').style.left), y: parseFloat($('#ball').style.top) };
+  const fire = game.shot.fire;
+  resetCamera();
+  setBall({ x, y }, fire ? 40 : 32, fire);
+
+  // The kicker and the keeper are different players, each with a happy and a sad picture
+  setKicker(goal ? 'win' : 'lose', 300);
+  if (!goal) placeKeeper('assets/gk_win.png', 'stand party', 640, 165);
+  else if (fire) placeKeeper('assets/gk_burnt.png', 'stand', 640, 165);
+  if (goal) {
+    $('#kicker').classList.add('party');
+    throwConfetti();
+    const shake = $('#shake');
+    shake.classList.remove('shaking');
+    void shake.offsetWidth; // restart the animation
+    shake.classList.add('shaking');
+  }
+  $('#next').style.visibility = 'visible';
+}
+
+function throwConfetti() {
+  const colors = ['#38BDF8', '#EF0107', '#FBBF24', '#FFFFFF'];
+  $('#confetti').innerHTML = Array.from({ length: 90 }, (_, i) =>
+    `<i style="left:${Math.random() * 1280}px;background:${colors[i % 4]};animation-duration:${1.5 + Math.random() * 1.5}s;animation-delay:${Math.random() * 0.6}s"></i>`
+  ).join('');
 }
 
 function next() {
@@ -297,10 +382,14 @@ for (const row of document.querySelectorAll('.row')) {
   for (const button of row.children) {
     button.addEventListener('click', () => {
       game.shot[row.dataset.group] = Number(button.dataset.value);
+      game.shot.target = null; // buttons aim at the middle of a zone
       updateAim();
     });
   }
 }
+const handle = $('#handle');
+handle.addEventListener('pointerdown', (event) => { handle.setPointerCapture(event.pointerId); event.preventDefault(); });
+handle.addEventListener('pointermove', (event) => { if (handle.hasPointerCapture(event.pointerId)) dragArrow(event); });
 $('#fire').addEventListener('click', () => { game.shot.fire = !game.shot.fire; updateAim(); });
 $('#confirm').addEventListener('click', confirmAim);
 $('#ready').addEventListener('click', showKeeperScreen);
@@ -310,7 +399,8 @@ $('#again').addEventListener('click', newGame);
 window.addEventListener('resize', fitStage);
 
 // Load every picture now so poses change without a blink
-for (const name of ['p1_ready', 'p1_kick', 'p2_ready', 'p2_kick', 'gk_center', 'gk_left', 'gk_right']) {
+for (const name of ['p1_ready', 'p1_kick', 'p2_ready', 'p2_kick', 'gk_center', 'gk_left', 'gk_right',
+  'p1_win', 'p1_lose', 'p2_win', 'p2_lose', 'gk_win', 'gk_burnt', 'ball', 'ball_fire']) {
   new Image().src = `assets/${name}.png`;
 }
 

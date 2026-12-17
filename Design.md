@@ -105,12 +105,13 @@ Each zone is **240 x 120px**.
 | Step | Time | What happens |
 |---|---|---|
 | Kick | 0.3s | Swap the `ready` picture for the `kick` picture |
-| Flight | 0.6s (Fire Shot 0.3s) | The ball goes to the center of the kicked zone, shrinking from 48 to 32px |
-| Result | until the button is pressed | "GOAL!" or "SAVE!" 96px, y 440 |
+| Slow-motion ball camera | 2.6s (Fire Shot 2.0s) | The ball flies in a curve. The camera zooms to 1.8x, follows it and looks from the side. Black bars show at top and bottom. |
+| Result text | 0.7s | "GOAL!" or "SAVE!" 96px, y 440 |
+| Celebration | until "Next" | Goal: kicker `win` picture, confetti, screen shake (`gk_burnt` after a Fire Shot). Save: keeper `gk_win`, kicker `lose` picture. |
 
-- If the goalkeeper picks a left zone (1, 4), put `gk_left.png` at the center of that zone. For a right zone (3, 6), use `gk_right.png` (300px wide).
-- For a center zone (2, 5), put `gk_center.png` at the center of that zone.
-- Fire Shot draws an orange `#F97316` tail behind the ball. If the zone was right but it still goes in, show "Fire Shot broke through!"
+- Manual aim: drag the arrow tip (72px handle) anywhere in the goal. The zone under the tip counts.
+- The ball uses `ball.png`, or `ball_fire.png` when Fire Shot is on. The goalkeeper screen always shows the normal ball.
+- If the zone was right but a Fire Shot still goes in, show "Fire Shot broke through!"
 - "Next" button: x 490, y 620 / 300 x 80
 
 ## 8. End of match
@@ -128,6 +129,8 @@ Each zone is **240 x 120px**.
 | `assets/p1_ready.png`, `assets/p1_kick.png` | P1 kicker |
 | `assets/p2_ready.png`, `assets/p2_kick.png` | P2 kicker |
 | `assets/gk_center.png`, `assets/gk_left.png`, `assets/gk_right.png` | Goalkeeper (both players) |
+| `assets/p1_win.png`, `p1_lose.png`, `p2_win.png`, `p2_lose.png`, `gk_win.png`, `gk_burnt.png` | Celebration |
+| `assets/ball.png`, `assets/ball_fire.png` | Ball and Fire Shot |
 | `ref_ui.jpg` | Only a reference for scoreboard and button shapes |
 
 `wall_stand.png`, `wall_jump.png` and `stadium_bg.jpg` are not used. Keep each picture's proportions and do not flip it (the shirt number would be backwards).

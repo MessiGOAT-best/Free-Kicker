@@ -5,6 +5,7 @@ A penalty kick game for two friends on one computer. One is the kicker and the o
 ## How one kick works
 
 1. Standing behind the ball, the kicker picks the **start position, direction and height**.
+   The kicker can use the buttons, or **drag the arrow** by hand.
 2. The kicker presses **Confirm**.
 3. The screen changes and the aim line is hidden.
 4. The goalkeeper clicks one of **6 zones** in the goal (top/bottom x left/center/right).
