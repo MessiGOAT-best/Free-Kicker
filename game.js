@@ -2,7 +2,7 @@
 
 const ROUNDS = 5;
 const FIRE_GOAL_CHANCE = 0.7; // when the goalkeeper picks the right zone
-const MIND_RIGHT_CHANCE = 0.6; // Mind Reading marks the real zone
+const MIND_RIGHT_CHANCE = 0.65; // Mind Reading marks the real zone
 const PLAYERS = [
   { id: 'p1', label: 'P1', name: 'MESSI', color: '#38BDF8', text: '#0F172A' },
   { id: 'p2', label: 'P2', name: 'ARSENAL', color: '#EF0107', text: '#FFFFFF' },
@@ -189,7 +189,7 @@ function updateMind(hint) {
   [...$('#zones').children].forEach((button, zone) => button.classList.toggle('hint', zone === hint));
   const used = game.mindUsed[1 - game.kicker];
   $('#mind').disabled = used;
-  $('#mind span').textContent = !used ? 'Mind Reading' : hint === null ? 'Mind Reading used' : '60% sure: red box';
+  $('#mind span').textContent = !used ? 'Mind Reading' : hint === null ? 'Mind Reading used' : '65% sure: red box';
 }
 
 function useMind() {
