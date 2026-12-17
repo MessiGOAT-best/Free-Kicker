@@ -98,6 +98,10 @@ Each zone is **240 x 120px**.
 - One click decides.
 - Goalkeeper: `gk_center.png`, 200px high, center x 640, feet at y 390
 
+- "Mind Reading" button: x 948, y 620 / 296 x 72, on a navy panel. Gray once used.
+- Above the button, in 18px white text: "Marks one box in red. 60% chance it is the kicker's box. Once per match."
+- Pressing it gives one zone a solid 8px `#EF0107` outline (right 60% of the time). The button then says "60% sure: red box".
+
 ## 7. Shot result
 
 | Step | Time | What happens |

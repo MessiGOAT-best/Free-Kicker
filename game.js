@@ -2,6 +2,7 @@
 
 const ROUNDS = 5;
 const FIRE_GOAL_CHANCE = 0.7; // when the goalkeeper picks the right zone
+const MIND_RIGHT_CHANCE = 0.6; // Mind Reading marks the real zone
 const PLAYERS = [
   { id: 'p1', label: 'P1', name: 'MESSI', color: '#38BDF8', text: '#0F172A' },
   { id: 'p2', label: 'P2', name: 'ARSENAL', color: '#EF0107', text: '#FFFFFF' },
@@ -18,7 +19,7 @@ let game;
 // ---------- Rules ----------
 
 function newGame() {
-  game = { kicks: [[], []], fireUsed: [false, false], kicker: 0, shot: null, winner: null };
+  game = { kicks: [[], []], fireUsed: [false, false], mindUsed: [false, false], kicker: 0, shot: null, winner: null };
   startAim();
 }
 
@@ -42,6 +43,12 @@ function findWinner() {
 function isGoal(shot, keeperZone) {
   if (keeperZone !== shot.zone) return true;
   return shot.fire && Math.random() < FIRE_GOAL_CHANCE;
+}
+
+// The zone Mind Reading marks: the real one, or else one of the other 5
+function readMind(zone) {
+  if (Math.random() < MIND_RIGHT_CHANCE) return zone;
+  return (zone + 1 + Math.floor(Math.random() * 5)) % 6;
 }
 
 const zoneCenter = (zone) => ({ x: 400 + (zone % 3) * 240, y: 210 + Math.floor(zone / 3) * 120 });
@@ -177,7 +184,23 @@ function confirmAim() {
   show('handover');
 }
 
+// hint is the marked zone, or null if Mind Reading is not used on this kick
+function updateMind(hint) {
+  [...$('#zones').children].forEach((button, zone) => button.classList.toggle('hint', zone === hint));
+  const used = game.mindUsed[1 - game.kicker];
+  $('#mind').disabled = used;
+  $('#mind span').textContent = !used ? 'Mind Reading' : hint === null ? 'Mind Reading used' : '60% sure: red box';
+}
+
+function useMind() {
+  const keeper = 1 - game.kicker;
+  if (stage.dataset.screen !== 'keeper' || game.mindUsed[keeper]) return;
+  game.mindUsed[keeper] = true;
+  updateMind(readMind(game.shot.zone));
+}
+
 function showKeeperScreen() {
+  updateMind(null); // clear the last red box
   show('keeper', `${PLAYERS[1 - game.kicker].label}, pick where to save`);
 }
 
@@ -403,6 +426,7 @@ const handle = $('#handle');
 handle.addEventListener('pointerdown', (event) => { handle.setPointerCapture(event.pointerId); event.preventDefault(); });
 handle.addEventListener('pointermove', (event) => { if (handle.hasPointerCapture(event.pointerId)) dragArrow(event); });
 $('#fire').addEventListener('click', () => { game.shot.fire = !game.shot.fire; updateAim(); });
+$('#mind').addEventListener('click', useMind);
 $('#confirm').addEventListener('click', confirmAim);
 $('#ready').addEventListener('click', showKeeperScreen);
 $('#next').addEventListener('click', next);

@@ -127,6 +127,14 @@ button.selected { background: var(--turn); color: var(--turn-text); outline: 4px
 }
 #zones button:hover, #zones button:focus-visible { background: color-mix(in srgb, var(--keeper) 35%, transparent); }
 
+#zones button.hint { border: 8px solid #EF0107; }
+
+/* Mind Reading: the goalkeeper's special button */
+#mind-controls .panel { left: 936px; top: 520px; width: 320px; height: 184px; }
+#mind-controls p { padding: 14px 16px 0; color: var(--white); font-size: 18px; line-height: 1.35; text-align: center; }
+#mind { position: absolute; left: 12px; top: 100px; width: 296px; height: 72px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+#mind b { font-size: 36px; }
+
 /* (2) Hand over: 100% solid cover */
 #handover { background: var(--navy); color: var(--white); text-align: center; z-index: 10; }
 #stage > #handover { pointer-events: auto; }
@@ -160,6 +168,7 @@ button.selected { background: var(--turn); color: var(--turn-text); outline: 4px
 [data-screen="aim"] #aim-controls,
 [data-screen="handover"] #handover,
 [data-screen="keeper"] #zones,
+[data-screen="keeper"] #mind-controls,
 [data-screen="shot"] #result,
 [data-screen="end"] #end { display: block !important; }
 [data-screen="end"] #guide { display: none; }

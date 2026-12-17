@@ -20,4 +20,6 @@ A computer is best. On a phone the screen is small, so you have to scroll.
 2. Pass the computer. The goalkeeper clicks one of 6 zones.
 3. Watch the slow-motion shot, then swap roles.
 
-Each player gets one **Fire Shot**: even if the goalkeeper picks the right zone, it still scores 70% of the time. The best of 5 rounds wins, with extra rounds after a tie.
+Each player gets one **Fire Shot**: even if the goalkeeper picks the right zone, it still scores 70% of the time. Each goalkeeper also gets one **Mind Reading**: a box gets a red outline, and there is a 60% chance it is where the kicker aimed.
+
+The best of 5 rounds wins, with extra rounds after a tie.

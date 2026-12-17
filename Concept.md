@@ -27,6 +27,13 @@ With a normal kick, the goalkeeper saves it by picking the zone the ball goes to
 - Even if the goalkeeper picks the right zone, there is a **70% chance of a goal** (30% save).
 - If the goalkeeper picks the wrong zone, it is a goal.
 
+## Special save: Mind Reading
+
+- Each player can use it **once** per match, as the goalkeeper.
+- One of the 6 zones gets a **red outline**.
+- There is a **60% chance** that it is the zone the kicker chose. Otherwise it is one of the other 5.
+- The goalkeeper can still click any zone.
+
 ## Stadium
 
 - A bright **daytime stadium**.
