@@ -19,7 +19,7 @@ let game;
 let musicOn = true; // the player can turn all sound (music and effects) off
 
 // Music plays on every screen except the intro video and the end of the match
-const musicTime = () => !['intro', 'end'].includes(stage.dataset.screen);
+const musicTime = () => !['intro', 'win', 'end'].includes(stage.dataset.screen);
 
 function updateMusic() {
   const bgm = $('#bgm');
@@ -422,7 +422,7 @@ function throwConfetti() {
 
 function next() {
   if (stage.dataset.screen !== 'shot') return;
-  if (game.winner !== null) return showEnd();
+  if (game.winner !== null) return showWin();
   game.kicker = 1 - game.kicker;
   startAim();
 }
@@ -461,7 +461,20 @@ const allDots = (player) => game.kicks[player].map((goal) => `<i class="${goal ?
 
 const winnerText = () => `${labelOf(game.winner)} ${PLAYERS[game.winner].name} WINS!`;
 
+// The winner lifts the trophy: Messi's video for P1, the Arsenal player's for P2 or the CPU
+function showWin() {
+  show('win');
+  updateMusic(); // the music pauses during the video
+  const video = $(`#win-p${game.winner + 1}`);
+  for (const other of document.querySelectorAll('.win-video')) other.classList.toggle('playing', other === video);
+  video.muted = !musicOn;
+  video.currentTime = 0;
+  video.play().catch(showEnd); // if it cannot play, go straight to the end card
+}
+
 function showEnd() {
+  if (stage.dataset.screen === 'end') return; // the video can end and be skipped at once
+  for (const video of document.querySelectorAll('.win-video')) video.pause();
   $('#winner').textContent = winnerText();
   $('#final-score').textContent = `${goals(0)} : ${goals(1)}`;
   show('end');
@@ -566,6 +579,11 @@ stage.addEventListener('pointerdown', () => {
   if ($('#bgm').paused) updateMusic();
 });
 $('#skip').addEventListener('click', showStart);
+$('#win-skip').addEventListener('click', showEnd);
+for (const video of document.querySelectorAll('.win-video')) {
+  video.addEventListener('ended', showEnd);
+  video.addEventListener('error', () => { if (stage.dataset.screen === 'win') showEnd(); });
+}
 $('#intro-video').addEventListener('ended', showStart);
 $('#intro-video').addEventListener('error', () => { if (stage.dataset.screen === 'intro') showStart(); });
 $('#play1').addEventListener('click', () => newGame(true));

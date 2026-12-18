@@ -145,14 +145,19 @@ button.selected { background: var(--turn); color: var(--turn-text); outline: 4px
 
 /* Music on/off */
 #mute { position: absolute; right: 16px; top: 16px; width: 88px; z-index: 30; font-size: 34px; opacity: .9; }
-[data-screen="intro"] #mute { display: none; }
+[data-screen="intro"] #mute, [data-screen="win"] #mute { display: none; }
 
 /* Intro video: black cover, the video keeps its shape on any screen */
 #intro { background: #000; z-index: 20; }
 #intro-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 #intro-play { position: absolute; left: 440px; top: 312px; width: 400px; height: 96px; font-size: 36px; }
 #intro.playing #intro-play { display: none; }
-#skip { position: absolute; right: 24px; bottom: 24px; width: 180px; font-size: 24px; opacity: .85; }
+#skip, #win-skip { position: absolute; right: 24px; bottom: 24px; width: 180px; font-size: 24px; opacity: .85; }
+
+/* Winner video: same black cover as the intro, only the winner's video shows */
+#win { background: #000; z-index: 20; }
+.win-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: none; }
+.win-video.playing { display: block; }
 
 /* First page and CPU waiting screen: solid cover */
 #start, #wait { background: var(--navy); color: var(--white); text-align: center; z-index: 10; }
@@ -199,6 +204,7 @@ button.selected { background: var(--turn); color: var(--turn-text); outline: 4px
 [data-screen="keeper"] #zones,
 [data-screen="keeper"] #mind-controls,
 [data-screen="shot"] #result,
+[data-screen="win"] #win,
 [data-screen="end"] #end { display: block !important; }
 [data-screen="end"] #guide { display: none; }
 #stage:not([data-screen="aim"]) #aim-line { display: none; }
@@ -244,5 +250,5 @@ button.selected { background: var(--turn); color: var(--turn-text); outline: 4px
 #stage[data-layout="portrait"] #wait p { top: 590px; }
 #stage[data-layout="portrait"] .spinner { top: 680px; }
 #stage[data-layout="portrait"] #intro-play { left: 110px; top: 592px; width: 500px; height: 110px; }
-#stage[data-layout="portrait"] #skip { width: 220px; height: 90px; font-size: 28px; }
+#stage[data-layout="portrait"] #skip, #stage[data-layout="portrait"] #win-skip { width: 220px; height: 90px; font-size: 28px; }
 #stage[data-layout="portrait"] #mute { right: 10px; top: 150px; width: 96px; height: 80px; }

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Penalty Shooter</title>
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
   <div id="frame">
@@ -126,6 +126,13 @@
         <button id="play2"><b>2P</b><span>two friends</span></button>
       </section>
 
+      <!-- Winner video, before the end-of-match card -->
+      <section id="win">
+        <video id="win-p1" class="win-video" src="assets/win_p1.mp4" playsinline preload="auto"></video>
+        <video id="win-p2" class="win-video" src="assets/win_p2.mp4" playsinline preload="auto"></video>
+        <button id="win-skip">Skip &#9654;&#9654;</button>
+      </section>
+
       <section id="end">
         <div class="card">
           <h1 id="winner"></h1>
@@ -139,6 +146,6 @@
       </section>
     </div>
   </div>
-  <script src="game.js?v=8"></script>
+  <script src="game.js?v=9"></script>
 </body>
 </html>

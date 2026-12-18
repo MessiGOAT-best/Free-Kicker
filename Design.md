@@ -134,6 +134,8 @@ Each zone is **240 x 120px**.
 
 ## 8. End of match
 
+- **Winner video** first (`assets/win_p1.mp4` when P1 wins, `assets/win_p2.mp4` when P2 or the CPU wins, 4 seconds each): the winner lifts the trophy on a black cover, like the intro. The background music pauses, and the video is silent if the sound is turned off. A "Skip" button sits in the bottom right. When the video ends or is skipped, the result card below appears.
+
 - Result card in the middle: x 320, y 140 / 640 x 420 / navy background, gold border
 - Shows: winner, final score, both players' kick dots, "Beat my record!"
 - "Save picture" button: x 340, y 600 / 290 x 80
