@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Penalty Shooter</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <div id="frame">
@@ -107,6 +107,13 @@
         <div class="spinner"></div>
       </section>
 
+      <!-- Intro video, before the mode is picked. Browsers need a tap to play sound. -->
+      <section id="intro">
+        <video id="intro-video" src="assets/intro.mp4" playsinline preload="auto"></video>
+        <button id="intro-play" class="gold">&#9654; Tap to start</button>
+        <button id="skip">Skip &#9654;&#9654;</button>
+      </section>
+
       <!-- First page: pick the mode -->
       <section id="start">
         <h1>PENALTY SHOOTER</h1>
@@ -128,6 +135,6 @@
       </section>
     </div>
   </div>
-  <script src="game.js?v=5"></script>
+  <script src="game.js?v=6"></script>
 </body>
 </html>

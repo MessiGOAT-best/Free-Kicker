@@ -143,6 +143,13 @@ button.selected { background: var(--turn); color: var(--turn-text); outline: 4px
 #handover p { position: absolute; top: 340px; width: 100%; font-size: 24px; }
 #ready { position: absolute; left: 440px; top: 440px; width: 400px; height: 96px; background: var(--keeper); color: var(--keeper-text); font-size: 32px; }
 
+/* Intro video: black cover, the video keeps its shape on any screen */
+#intro { background: #000; z-index: 20; }
+#intro-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+#intro-play { position: absolute; left: 440px; top: 312px; width: 400px; height: 96px; font-size: 36px; }
+#intro.playing #intro-play { display: none; }
+#skip { position: absolute; right: 24px; bottom: 24px; width: 180px; font-size: 24px; opacity: .85; }
+
 /* First page and CPU waiting screen: solid cover */
 #start, #wait { background: var(--navy); color: var(--white); text-align: center; z-index: 10; }
 #start h1 { position: absolute; top: 130px; width: 100%; font-size: 72px; line-height: 1; color: var(--gold); }
@@ -182,6 +189,7 @@ button.selected { background: var(--turn); color: var(--turn-text); outline: 4px
 /* Which parts show on which screen */
 [data-screen="aim"] #aim-controls,
 [data-screen="handover"] #handover,
+[data-screen="intro"] #intro,
 [data-screen="start"] #start,
 [data-screen="wait"] #wait,
 [data-screen="keeper"] #zones,
@@ -231,3 +239,5 @@ button.selected { background: var(--turn); color: var(--turn-text); outline: 4px
 #stage[data-layout="portrait"] #wait h1 { top: 500px; font-size: 52px; }
 #stage[data-layout="portrait"] #wait p { top: 590px; }
 #stage[data-layout="portrait"] .spinner { top: 680px; }
+#stage[data-layout="portrait"] #intro-play { left: 110px; top: 592px; width: 500px; height: 110px; }
+#stage[data-layout="portrait"] #skip { width: 220px; height: 90px; font-size: 28px; }

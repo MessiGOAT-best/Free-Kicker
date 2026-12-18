@@ -16,7 +16,7 @@ It fits any screen without scrolling. On a phone, hold it upright or sideways.
 
 ## How to play
 
-Pick **1P** to play against the computer (you are Messi and kick first), or **2P** for two friends on one computer.
+Tap to watch the intro (or **Skip** it), then pick **1P** to play against the computer (you are Messi and kick first), or **2P** for two friends on one computer.
 
 1. The kicker picks a start position, then drags the arrow into the goal (or uses the buttons) and presses **Confirm**.
 2. Pass the computer. The goalkeeper clicks one of 6 zones.

@@ -68,7 +68,16 @@ function show(screen, guide = '') {
 
 function showStart() {
   cancelAnimationFrame(game && game.frame);
+  $('#intro-video').pause();
   show('start');
+}
+
+// The intro video plays once, when the page opens
+function playIntro() {
+  const video = $('#intro-video');
+  $('#intro').classList.add('playing');
+  video.currentTime = 0;
+  video.play().catch(showStart); // if it cannot play, go straight to the mode choice
 }
 
 function setTurnColors() {
@@ -497,6 +506,10 @@ $('#ready').addEventListener('click', showKeeperScreen);
 $('#next').addEventListener('click', next);
 $('#save').addEventListener('click', savePicture);
 $('#again').addEventListener('click', showStart);
+$('#intro-play').addEventListener('click', playIntro);
+$('#skip').addEventListener('click', showStart);
+$('#intro-video').addEventListener('ended', showStart);
+$('#intro-video').addEventListener('error', () => { if (stage.dataset.screen === 'intro') showStart(); });
 $('#play1').addEventListener('click', () => newGame(true));
 $('#play2').addEventListener('click', () => newGame(false));
 window.addEventListener('resize', fitStage);
@@ -509,4 +522,4 @@ for (const name of ['p1_ready', 'p1_kick', 'p2_ready', 'p2_kick', 'gk_center', '
 }
 
 fitStage();
-showStart();
+show('intro');
