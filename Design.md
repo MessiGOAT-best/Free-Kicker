@@ -103,6 +103,12 @@ Each zone is **240 x 120px**.
 - Above the button, in 18px white text: "Marks one box in red. 65% chance it is the kicker's box. Once per match."
 - Pressing it gives one zone a solid 8px `#EF0107` outline (right 65% of the time). The button then says "65% sure: red box".
 
+### First page and CPU waiting screen
+
+- **First page:** solid navy cover with "PENALTY SHOOTER" and "How many players?". Two big buttons: **1P** (sky blue, "vs CPU") and **2P** (red, "two friends"). Side by side on the wide screen, one above the other on the upright screen.
+- **CPU waiting screen:** solid navy cover with "CPU is choosing." (56px), "Please wait a moment." (24px) and a spinning ring. It shows while the CPU picks its kick.
+- In 1P mode the scoreboard and result card say "CPU ARSENAL". "Play again" goes back to the first page.
+
 ## 7. Shot result
 
 | Step | Time | What happens |

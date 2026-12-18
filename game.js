@@ -3,6 +3,7 @@
 const ROUNDS = 5;
 const FIRE_GOAL_CHANCE = 0.7; // when the goalkeeper picks the right zone
 const MIND_RIGHT_CHANCE = 0.65; // Mind Reading marks the real zone
+const CPU_THINK_MS = [1500, 2500]; // how long the CPU "chooses" a kick
 const PLAYERS = [
   { id: 'p1', label: 'P1', name: 'MESSI', color: '#38BDF8', text: '#0F172A' },
   { id: 'p2', label: 'P2', name: 'ARSENAL', color: '#EF0107', text: '#FFFFFF' },
@@ -18,10 +19,14 @@ let game;
 
 // ---------- Rules ----------
 
-function newGame() {
-  game = { kicks: [[], []], fireUsed: [false, false], mindUsed: [false, false], kicker: 0, shot: null, winner: null };
+// cpu: true when P2 is the computer
+function newGame(cpu) {
+  game = { cpu, kicks: [[], []], fireUsed: [false, false], mindUsed: [false, false], kicker: 0, shot: null, winner: null };
   startAim();
 }
+
+const isCpu = (player) => game.cpu && player === 1;
+const labelOf = (player) => (isCpu(player) ? 'CPU' : PLAYERS[player].label);
 
 const goals = (player) => game.kicks[player].filter(Boolean).length;
 
@@ -59,6 +64,11 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 function show(screen, guide = '') {
   stage.dataset.screen = screen;
   $('#guide').textContent = guide;
+}
+
+function showStart() {
+  cancelAnimationFrame(game && game.frame);
+  show('start');
 }
 
 function setTurnColors() {
@@ -125,7 +135,15 @@ function startAim() {
   resetKeeper();
   setFans(['happy', 'happy']);
   updateAim();
-  show('aim', `${PLAYERS[game.kicker].label}, take aim (drag the arrow!)`);
+  if (isCpu(game.kicker)) {
+    show('wait');
+    const current = game; // ignore the timer if a new match has started
+    setTimeout(() => {
+      if (game === current && stage.dataset.screen === 'wait') cpuKick();
+    }, CPU_THINK_MS[0] + Math.random() * (CPU_THINK_MS[1] - CPU_THINK_MS[0]));
+  } else {
+    show('aim', `${labelOf(game.kicker)}, take aim (drag the arrow!)`);
+  }
   updateScoreboard(); // after show(): the round number depends on the screen
 }
 
@@ -180,7 +198,8 @@ function confirmAim() {
   updateArrow(ARROW_REST);
   setBall(BALL_START, 48); // a normal ball, so the keeper cannot tell
   setKicker('ready', KICKER_X[1]);
-  $('#handover-title').textContent = `Pass to ${PLAYERS[1 - game.kicker].label}`;
+  if (game.cpu) return cpuKeep(); // the CPU goalkeeper needs no hand over
+  $('#handover-title').textContent = `Pass to ${labelOf(1 - game.kicker)}`;
   show('handover');
 }
 
@@ -201,7 +220,42 @@ function useMind() {
 
 function showKeeperScreen() {
   updateMind(null); // clear the last red box
-  show('keeper', `${PLAYERS[1 - game.kicker].label}, pick where to save`);
+  show('keeper', `${labelOf(1 - game.kicker)}, pick where to save`);
+}
+
+// ---------- The CPU player ----------
+
+// The CPU is the kicker: it picks a zone and a point inside it, and may use its Fire Shot
+function cpuKick() {
+  const shot = game.shot;
+  shot.zone = Math.floor(Math.random() * 6);
+  shot.direction = shot.zone % 3;
+  shot.height = Math.floor(shot.zone / 3);
+  shot.target = {
+    x: clamp(280 + shot.direction * 240 + 20 + Math.random() * 200, AIM_AREA.left, AIM_AREA.right),
+    y: (shot.height === 0 ? 175 : 275) + Math.random() * 90,
+  };
+  shot.start = Math.floor(Math.random() * 3);
+  const late = game.kicks[1].length >= ROUNDS - 2; // use it before the match runs out
+  shot.fire = !game.fireUsed[1] && Math.random() < (late ? 0.6 : 0.25);
+  if (shot.fire) game.fireUsed[1] = true;
+  setBall(BALL_START, 48); // the human goalkeeper must not see a Fire Shot coming
+  setKicker('ready', KICKER_X[1]);
+  showKeeperScreen();
+}
+
+// The CPU is the goalkeeper: it guesses a zone, or uses Mind Reading and follows the red box
+function cpuKeep() {
+  const keeper = 1 - game.kicker;
+  let zone = Math.floor(Math.random() * 6);
+  const late = game.kicks[game.kicker].length >= ROUNDS - 2;
+  if (!game.mindUsed[keeper] && Math.random() < (late ? 0.6 : 0.25)) {
+    game.mindUsed[keeper] = true;
+    game.shot.cpuMind = true;
+    zone = readMind(game.shot.zone);
+  }
+  show('keeper');
+  shoot(zone);
 }
 
 // ---------- Slow-motion ball camera ----------
@@ -271,7 +325,10 @@ function showResult(goal, brokeThrough) {
   const text = $('#result-text');
   text.textContent = goal ? 'GOAL!' : 'SAVE!';
   text.classList.toggle('goal', goal);
-  if (goal && brokeThrough) $('#result-note').textContent = 'Fire Shot broke through!';
+  const notes = [];
+  if (goal && brokeThrough) notes.push('Fire Shot broke through!');
+  if (game.shot.cpuMind) notes.push('CPU used Mind Reading');
+  $('#result-note').textContent = notes.join('\n');
 }
 
 function celebrate(goal) {
@@ -332,6 +389,7 @@ function updateScoreboard() {
   const round = currentRound();
   $('#round').textContent = round <= ROUNDS ? `Round ${round}/${ROUNDS}` : `Extra ${round - ROUNDS}`;
   for (const player of [0, 1]) {
+    $(`#name${player}`).textContent = `${labelOf(player)} ${PLAYERS[player].name}`;
     $(`#score${player}`).textContent = goals(player);
     $(`#dots${player}`).innerHTML = dotsFor(player);
   }
@@ -342,12 +400,15 @@ function updateScoreboard() {
 // All kicks, not only the last five
 const allDots = (player) => game.kicks[player].map((goal) => `<i class="${goal ? 'goal' : 'miss'}"></i>`).join('');
 
-const winnerText = () => `${PLAYERS[game.winner].label} ${PLAYERS[game.winner].name} WINS!`;
+const winnerText = () => `${labelOf(game.winner)} ${PLAYERS[game.winner].name} WINS!`;
 
 function showEnd() {
   $('#winner').textContent = winnerText();
   $('#final-score').textContent = `${goals(0)} : ${goals(1)}`;
-  for (const player of [0, 1]) $(`#end-dots${player}`).innerHTML = allDots(player);
+  for (const player of [0, 1]) {
+    $(`#end-label${player}`).textContent = labelOf(player);
+    $(`#end-dots${player}`).innerHTML = allDots(player);
+  }
   show('end');
 }
 
@@ -376,7 +437,7 @@ function resultPicture() {
     const y = 450 + player * 60;
     const kicks = game.kicks[player];
     const gap = Math.min(44, 700 / kicks.length);
-    write(PLAYERS[player].label, 640 - (kicks.length * gap) / 2 - 40, y, 32, PLAYERS[player].color);
+    write(labelOf(player), 640 - (kicks.length * gap) / 2 - 40, y, 32, PLAYERS[player].color);
     kicks.forEach((goal, i) => {
       ctx.beginPath();
       ctx.arc(640 - ((kicks.length - 1) * gap) / 2 + i * gap, y, Math.min(14, gap / 3), 0, Math.PI * 2);
@@ -435,7 +496,9 @@ $('#confirm').addEventListener('click', confirmAim);
 $('#ready').addEventListener('click', showKeeperScreen);
 $('#next').addEventListener('click', next);
 $('#save').addEventListener('click', savePicture);
-$('#again').addEventListener('click', newGame);
+$('#again').addEventListener('click', showStart);
+$('#play1').addEventListener('click', () => newGame(true));
+$('#play2').addEventListener('click', () => newGame(false));
 window.addEventListener('resize', fitStage);
 
 // Load every picture now so poses change without a blink
@@ -446,4 +509,4 @@ for (const name of ['p1_ready', 'p1_kick', 'p2_ready', 'p2_kick', 'gk_center', '
 }
 
 fitStage();
-newGame();
+showStart();

@@ -2,6 +2,17 @@
 
 A penalty kick game for two friends on one computer. One is the kicker and the other is the goalkeeper.
 
+## Game modes
+
+The first page asks how many players there are.
+
+- **2P:** two friends on one computer, as described below.
+- **1P (vs CPU):** the player is P1 (Messi) and kicks first. P2 (Arsenal) is the computer.
+  - When the CPU kicks, the player sees "CPU is choosing. Please wait a moment." while it picks its kick (1.5 to 2.5 seconds), then picks where to save.
+  - When the player kicks, the CPU picks its save right after Confirm. There is no hand over screen.
+  - The CPU also has one **Fire Shot** and one **Mind Reading**. It uses them at random, more often later in the match. When it uses Mind Reading it dives to the red box, so it is right 65% of the time. The result screen says "CPU used Mind Reading".
+  - Everything else is the same.
+
 ## How one kick works
 
 1. Standing behind the ball, the kicker picks the **start position, direction and height**.

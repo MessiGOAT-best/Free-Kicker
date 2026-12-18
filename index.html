@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Penalty Shooter</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <div id="frame">
@@ -41,14 +41,14 @@
 
       <header id="scoreboard">
         <div class="side p1">
-          <div class="name">P1 MESSI</div>
+          <div class="name" id="name0">P1 MESSI</div>
           <div class="dots" id="dots0"></div>
         </div>
         <div class="score" id="score0">0</div>
         <div id="round">Round 1/5</div>
         <div class="score" id="score1">0</div>
         <div class="side p2">
-          <div class="name">P2 ARSENAL</div>
+          <div class="name" id="name1">P2 ARSENAL</div>
           <div class="dots" id="dots1"></div>
         </div>
       </header>
@@ -100,12 +100,27 @@
         <button id="ready">Goalkeeper ready</button>
       </section>
 
+      <!-- The CPU is choosing where to kick -->
+      <section id="wait">
+        <h1>CPU is choosing.</h1>
+        <p>Please wait a moment.</p>
+        <div class="spinner"></div>
+      </section>
+
+      <!-- First page: pick the mode -->
+      <section id="start">
+        <h1>PENALTY SHOOTER</h1>
+        <p>How many players?</p>
+        <button id="play1"><b>1P</b><span>vs CPU</span></button>
+        <button id="play2"><b>2P</b><span>two friends</span></button>
+      </section>
+
       <section id="end">
         <div class="card">
           <h1 id="winner"></h1>
           <div id="final-score"></div>
-          <div class="final-dots"><span>P1</span><div class="dots" id="end-dots0"></div></div>
-          <div class="final-dots"><span>P2</span><div class="dots" id="end-dots1"></div></div>
+          <div class="final-dots"><span id="end-label0">P1</span><div class="dots" id="end-dots0"></div></div>
+          <div class="final-dots"><span id="end-label1">P2</span><div class="dots" id="end-dots1"></div></div>
           <p>Beat my record!</p>
         </div>
         <button id="save" class="gold">Save picture</button>
@@ -113,6 +128,6 @@
       </section>
     </div>
   </div>
-  <script src="game.js?v=4"></script>
+  <script src="game.js?v=5"></script>
 </body>
 </html>
