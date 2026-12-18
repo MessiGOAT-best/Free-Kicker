@@ -4,12 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Penalty Shooter</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <div id="frame">
     <div id="stage" data-screen="aim">
 
+      <!-- The pitch keeps 1280 x 720 coordinates; the upright layout only moves and scales it -->
+      <div id="pitch">
       <!-- The stadium: this part zooms and shakes -->
       <div id="shake">
         <div id="world">
@@ -28,6 +30,10 @@
             <circle id="handle" cx="640" cy="480" r="36"/>
           </svg>
         </div>
+      </div>
+
+      <!-- (3) Goalkeeper picks -->
+      <section id="zones"></section>
       </div>
 
       <div id="cinema"><span>SLOW MOTION &middot; BALL CAM</span></div>
@@ -73,8 +79,6 @@
         </div>
       </section>
 
-      <!-- (3) Goalkeeper picks -->
-      <section id="zones"></section>
       <section id="mind-controls">
         <div class="panel">
           <p>Marks one box in red. 65% chance it is the kicker's box. Once per match.</p>
@@ -109,6 +113,6 @@
       </section>
     </div>
   </div>
-  <script src="game.js?v=3"></script>
+  <script src="game.js?v=4"></script>
 </body>
 </html>

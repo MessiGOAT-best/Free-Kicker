@@ -5,9 +5,10 @@ This puts the rules in `Concept.md` on screen. All numbers are for a **1280 x 72
 ## 1. Screen size
 
 - Base screen: 1280 x 720 (16:9)
-- The whole screen scales evenly to fit the window.
-- It shrinks to 0.75x (960 x 540) at most. Smaller windows scroll.
-- Buttons are at least **72px high** on the base screen. At 0.75x that is 54px, so they are always at least 52px.
+- The whole screen scales evenly to fit the window. It never scrolls.
+- **Wide windows** (computers, phones held sideways) use the 1280 x 720 layout. Buttons are 72px high on the base screen, so on a small window they get smaller.
+- **Tall windows** (phones held upright) use a 720 x 1280 layout. The stadium is the same 1280 x 720 picture, scaled to 0.9 and centered, so the fans at the sides are cut off. The two fan groups sit above the goal. The scoreboard is at the top and all buttons are at the bottom, 100px high (about 52px on a 390px wide phone).
+- Turning the phone changes only the layout, not the match.
 
 ## 2. Colors (HEX)
 

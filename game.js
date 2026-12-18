@@ -162,7 +162,7 @@ function updateAim() {
 
 // Manual aim: the kicker drags the arrow tip into the goal
 function dragArrow(event) {
-  const box = stage.getBoundingClientRect();
+  const box = $('#pitch').getBoundingClientRect();
   const scale = box.width / 1280;
   const x = clamp((event.clientX - box.left) / scale, AIM_AREA.left, AIM_AREA.right);
   const y = clamp((event.clientY - box.top) / scale, AIM_AREA.top, AIM_AREA.bottom);
@@ -300,7 +300,7 @@ function celebrate(goal) {
 function throwConfetti() {
   const colors = ['#38BDF8', '#EF0107', '#FBBF24', '#FFFFFF'];
   $('#confetti').innerHTML = Array.from({ length: 90 }, (_, i) =>
-    `<i style="left:${Math.random() * 1280}px;background:${colors[i % 4]};animation-duration:${1.5 + Math.random() * 1.5}s;animation-delay:${Math.random() * 0.6}s"></i>`
+    `<i style="left:${Math.random() * stage.offsetWidth}px;background:${colors[i % 4]};animation-duration:${1.5 + Math.random() * 1.5}s;animation-delay:${Math.random() * 0.6}s"></i>`
   ).join('');
 }
 
@@ -398,10 +398,14 @@ function savePicture() {
 // ---------- Setup ----------
 
 function fitStage() {
-  const scale = Math.max(0.75, Math.min(window.innerWidth / 1280, window.innerHeight / 720));
+  // A window taller than wide (a phone held upright) gets its own layout
+  const portrait = window.innerHeight > window.innerWidth;
+  const [width, height] = portrait ? [720, 1280] : [1280, 720];
+  const scale = Math.min(window.innerWidth / width, window.innerHeight / height);
+  stage.dataset.layout = portrait ? 'portrait' : 'landscape';
   stage.style.transform = `scale(${scale})`;
-  $('#frame').style.width = `${1280 * scale}px`;
-  $('#frame').style.height = `${720 * scale}px`;
+  $('#frame').style.width = `${width * scale}px`;
+  $('#frame').style.height = `${height * scale}px`;
 }
 
 for (let zone = 0; zone < 6; zone++) {

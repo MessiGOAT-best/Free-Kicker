@@ -10,7 +10,7 @@ Scan to open it:
 
 <img src="qr.png" alt="QR code for the game link" width="220">
 
-A computer is best. On a phone the screen is small, so you have to scroll.
+It fits any screen without scrolling. On a phone, hold it upright or sideways.
 
 ![The kicker drags the arrow to aim a Fire Shot](screenshot.png)
 

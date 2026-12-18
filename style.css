@@ -9,14 +9,15 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: var(--navy); font-family: system-ui, sans-serif; min-height: 100vh; display: flex; }
+body { background: var(--navy); font-family: system-ui, sans-serif; height: 100vh; height: 100dvh; overflow: hidden; display: flex; }
 
-/* #frame takes the scaled size so small windows can scroll */
+/* #frame takes the scaled size of #stage, which always fits the window */
 #frame { margin: auto; position: relative; overflow: hidden; flex: none; }
-#stage { width: 1280px; height: 720px; position: relative; overflow: hidden; transform-origin: 0 0; user-select: none; }
-#stage > section, #shake, #world { position: absolute; inset: 0; }
-#stage > section { display: none; pointer-events: none; }
-#stage > section button, #stage > section .panel { pointer-events: auto; }
+#stage { width: 1280px; height: 720px; position: relative; overflow: hidden; transform-origin: 0 0; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+#pitch { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
+#stage section, #shake, #world { position: absolute; inset: 0; }
+#stage section { display: none; pointer-events: none; }
+#stage section button, #stage section .panel { pointer-events: auto; }
 
 /* Daytime stadium */
 #world > div, #world > img, #world > svg { position: absolute; }
@@ -63,7 +64,7 @@ body { background: var(--navy); font-family: system-ui, sans-serif; min-height: 
 @keyframes hop { 50% { margin-top: -26px; } }
 #confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 #confetti i { position: absolute; top: -20px; width: 12px; height: 18px; animation: fall linear forwards; }
-@keyframes fall { to { transform: translateY(780px) rotate(720deg); } }
+@keyframes fall { to { transform: translateY(var(--fall, 780px)) rotate(720deg); } }
 
 #shake.shaking { animation: shake .3s linear; }
 @keyframes shake {
@@ -173,3 +174,36 @@ button.selected { background: var(--turn); color: var(--turn-text); outline: 4px
 [data-screen="end"] #end { display: block !important; }
 [data-screen="end"] #guide { display: none; }
 #stage:not([data-screen="aim"]) #aim-line { display: none; }
+
+/* Upright phones: a 720 x 1280 stage. The sides of the pitch are cut off. */
+#stage[data-layout="portrait"] { width: 720px; height: 1280px; --fall: 1340px; }
+#stage[data-layout="portrait"] #pitch { left: -216px; top: 260px; transform: scale(.9); }
+#stage[data-layout="portrait"] #grass { height: 1200px; }
+#stage[data-layout="portrait"] .fans { bottom: 590px; }
+#stage[data-layout="portrait"] #fans0 { left: 250px; }
+#stage[data-layout="portrait"] #fans1 { left: 790px; }
+#stage[data-layout="portrait"] #scoreboard { left: 10px; top: 10px; width: 700px; height: 130px; grid-template-columns: 200px 80px 1fr 80px 200px; }
+#stage[data-layout="portrait"] #guide { top: 154px; }
+#stage[data-layout="portrait"] .panel.left { left: 10px; top: 908px; width: 420px; height: 362px; }
+#stage[data-layout="portrait"] .panel.right { left: 440px; top: 908px; width: 270px; height: 362px; }
+#stage[data-layout="portrait"] .row { width: 396px; }
+#stage[data-layout="portrait"] .row button { height: 100px; font-size: 32px; }
+#stage[data-layout="portrait"] .row[data-group="direction"] { top: 131px; }
+#stage[data-layout="portrait"] .row[data-group="height"] { top: 250px; }
+#stage[data-layout="portrait"] #fire, #stage[data-layout="portrait"] #confirm { width: 246px; }
+#stage[data-layout="portrait"] #fire { height: 163px; flex-direction: column; }
+#stage[data-layout="portrait"] #fire img { height: 72px; }
+#stage[data-layout="portrait"] #confirm { top: 187px; height: 163px; font-size: 40px; }
+#stage[data-layout="portrait"] #mind-controls .panel { left: 110px; top: 1010px; width: 500px; height: 230px; }
+#stage[data-layout="portrait"] #mind-controls p { font-size: 26px; }
+#stage[data-layout="portrait"] #mind { top: 118px; width: 476px; height: 100px; font-size: 32px; }
+#stage[data-layout="portrait"] #result-text { top: 940px; }
+#stage[data-layout="portrait"] #result-note { top: 1050px; }
+#stage[data-layout="portrait"] #next { left: 210px; top: 1130px; height: 100px; font-size: 32px; }
+#stage[data-layout="portrait"] #handover h1 { top: 440px; }
+#stage[data-layout="portrait"] #handover p { top: 530px; }
+#stage[data-layout="portrait"] #ready { left: 160px; top: 660px; height: 120px; }
+#stage[data-layout="portrait"] .card { left: 30px; top: 280px; width: 660px; height: 560px; }
+#stage[data-layout="portrait"] #save, #stage[data-layout="portrait"] #again { top: 900px; height: 110px; font-size: 32px; }
+#stage[data-layout="portrait"] #save { left: 50px; }
+#stage[data-layout="portrait"] #again { left: 380px; }
