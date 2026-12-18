@@ -1,6 +1,6 @@
 # penalty-shooter
 
-A 2-player penalty kick game for two friends on one computer: Messi (P1) against Arsenal (P2).
+A penalty kick game: Messi (P1) against Arsenal (P2). Play against the computer, or with a friend on one computer.
 
 ## Play now
 
@@ -13,6 +13,12 @@ Scan to open it:
 It fits any screen without scrolling. On a phone, hold it upright or sideways.
 
 ![The kicker drags the arrow to aim a Fire Shot](screenshot.png)
+
+## Intro video
+
+[![Click to watch the intro video](assets/intro_poster.jpg)](https://messigoat-best.github.io/penalty-shooter/assets/intro.mp4)
+
+Click the picture to watch the 13-second intro with music. It plays in the game before you pick 1P or 2P.
 
 ## How to play
 
