@@ -16,6 +16,17 @@ const AIM_AREA = { left: 300, right: 980, top: 170, bottom: 370 }; // where the 
 const $ = (selector) => document.querySelector(selector);
 const stage = $('#stage');
 let game;
+let musicOn = true; // the player can turn the background music off
+
+// Music plays on every screen except the intro video and the end of the match
+const musicTime = () => !['intro', 'end'].includes(stage.dataset.screen);
+
+function updateMusic() {
+  const bgm = $('#bgm');
+  if (musicOn && musicTime()) bgm.play().catch(() => {}); // browsers may wait for a tap
+  else bgm.pause();
+  $('#mute').innerHTML = musicOn ? '&#128266;' : '&#128263;';
+}
 
 // ---------- Rules ----------
 
@@ -70,6 +81,7 @@ function showStart() {
   cancelAnimationFrame(game && game.frame);
   $('#intro-video').pause();
   show('start');
+  updateMusic();
 }
 
 // The intro video plays once, when the page opens
@@ -414,11 +426,13 @@ const winnerText = () => `${labelOf(game.winner)} ${PLAYERS[game.winner].name} W
 function showEnd() {
   $('#winner').textContent = winnerText();
   $('#final-score').textContent = `${goals(0)} : ${goals(1)}`;
+  show('end');
+  $('#bgm').currentTime = 0; // the next match starts the song from the top
+  updateMusic();
   for (const player of [0, 1]) {
     $(`#end-label${player}`).textContent = labelOf(player);
     $(`#end-dots${player}`).innerHTML = allDots(player);
   }
-  show('end');
 }
 
 // Draws the result card. No images are drawn, so saving also works from a local file.
@@ -507,6 +521,9 @@ $('#next').addEventListener('click', next);
 $('#save').addEventListener('click', savePicture);
 $('#again').addEventListener('click', showStart);
 $('#intro-play').addEventListener('click', playIntro);
+$('#mute').addEventListener('click', () => { musicOn = !musicOn; updateMusic(); });
+// If the music could not start by itself, start it on the next tap
+stage.addEventListener('pointerdown', () => { if ($('#bgm').paused) updateMusic(); });
 $('#skip').addEventListener('click', showStart);
 $('#intro-video').addEventListener('ended', showStart);
 $('#intro-video').addEventListener('error', () => { if (stage.dataset.screen === 'intro') showStart(); });
@@ -522,4 +539,5 @@ for (const name of ['p1_ready', 'p1_kick', 'p2_ready', 'p2_kick', 'gk_center', '
 }
 
 fitStage();
+$('#bgm').volume = 0.4;
 show('intro');

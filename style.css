@@ -143,6 +143,10 @@ button.selected { background: var(--turn); color: var(--turn-text); outline: 4px
 #handover p { position: absolute; top: 340px; width: 100%; font-size: 24px; }
 #ready { position: absolute; left: 440px; top: 440px; width: 400px; height: 96px; background: var(--keeper); color: var(--keeper-text); font-size: 32px; }
 
+/* Music on/off */
+#mute { position: absolute; right: 16px; top: 16px; width: 88px; z-index: 30; font-size: 34px; opacity: .9; }
+[data-screen="intro"] #mute { display: none; }
+
 /* Intro video: black cover, the video keeps its shape on any screen */
 #intro { background: #000; z-index: 20; }
 #intro-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -241,3 +245,4 @@ button.selected { background: var(--turn); color: var(--turn-text); outline: 4px
 #stage[data-layout="portrait"] .spinner { top: 680px; }
 #stage[data-layout="portrait"] #intro-play { left: 110px; top: 592px; width: 500px; height: 110px; }
 #stage[data-layout="portrait"] #skip { width: 220px; height: 90px; font-size: 28px; }
+#stage[data-layout="portrait"] #mute { right: 10px; top: 150px; width: 96px; height: 80px; }
