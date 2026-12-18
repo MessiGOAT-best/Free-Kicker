@@ -16,7 +16,7 @@ const AIM_AREA = { left: 300, right: 980, top: 170, bottom: 370 }; // where the 
 const $ = (selector) => document.querySelector(selector);
 const stage = $('#stage');
 let game;
-let musicOn = true; // the player can turn the background music off
+let musicOn = true; // the player can turn all sound (music and effects) off
 
 // Music plays on every screen except the intro video and the end of the match
 const musicTime = () => !['intro', 'end'].includes(stage.dataset.screen);
@@ -26,6 +26,41 @@ function updateMusic() {
   if (musicOn && musicTime()) bgm.play().catch(() => {}); // browsers may wait for a tap
   else bgm.pause();
   $('#mute').innerHTML = musicOn ? '&#128266;' : '&#128263;';
+}
+
+// ---------- Sound effects ----------
+// Web Audio, so effects can overlap and their volume also works on iPhones.
+
+const SFX_VOLUME = 0.5; // softer than the music, like in the intro video
+const sfx = { ctx: null, gain: null, buffers: {} };
+
+// Browsers allow sound only after a tap, so this runs on every tap
+function initSound() {
+  if (sfx.ctx) {
+    if (sfx.ctx.state === 'suspended') sfx.ctx.resume();
+    return;
+  }
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  sfx.ctx = new AudioContextClass();
+  sfx.gain = sfx.ctx.createGain();
+  sfx.gain.gain.value = SFX_VOLUME;
+  sfx.gain.connect(sfx.ctx.destination);
+  for (const name of ['fire', 'net', 'crowd']) {
+    fetch(`assets/sfx_${name}.m4a`)
+      .then((response) => response.arrayBuffer())
+      .then((data) => sfx.ctx.decodeAudioData(data))
+      .then((buffer) => { sfx.buffers[name] = buffer; })
+      .catch(() => {}); // the game works without the sound
+  }
+}
+
+function playSound(name) {
+  if (!musicOn || !sfx.ctx || !sfx.buffers[name]) return;
+  const source = sfx.ctx.createBufferSource();
+  source.buffer = sfx.buffers[name];
+  source.connect(sfx.gain);
+  source.start();
 }
 
 // ---------- Rules ----------
@@ -320,6 +355,7 @@ function shoot(keeperZone) {
   setKicker('kick', KICKER_X[shot.start]);
 
   setTimeout(() => {
+    if (shot.fire) playSound('fire');
     stage.classList.add('cinema');
     const begin = performance.now();
     const step = (now) => {
@@ -335,6 +371,8 @@ function shoot(keeperZone) {
     cancelAnimationFrame(game.frame);
     renderFlight(1, keeperZone);
     showResult(goal, shot.fire && keeperZone === shot.zone);
+    if (goal) playSound('net');
+    setTimeout(() => playSound('crowd'), 150); // the fans cheer a goal or a save
   }, 300 + duration);
   setTimeout(() => celebrate(goal), 300 + duration + 700);
 }
@@ -523,7 +561,10 @@ $('#again').addEventListener('click', showStart);
 $('#intro-play').addEventListener('click', playIntro);
 $('#mute').addEventListener('click', () => { musicOn = !musicOn; updateMusic(); });
 // If the music could not start by itself, start it on the next tap
-stage.addEventListener('pointerdown', () => { if ($('#bgm').paused) updateMusic(); });
+stage.addEventListener('pointerdown', () => {
+  initSound();
+  if ($('#bgm').paused) updateMusic();
+});
 $('#skip').addEventListener('click', showStart);
 $('#intro-video').addEventListener('ended', showStart);
 $('#intro-video').addEventListener('error', () => { if (stage.dataset.screen === 'intro') showStart(); });
